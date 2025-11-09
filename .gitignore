@@ -11,7 +11,7 @@ yarn.lock
 .env.production.local
 
 # Build outputs
-backend/dist/
+functions/lib/
 frontend/build/
 
 # Logs
@@ -36,3 +36,9 @@ coverage/
 
 # Misc
 .cache/
+
+# Firebase
+.firebase/
+.firebaserc
+firebase-debug.log
+ui-debug.log

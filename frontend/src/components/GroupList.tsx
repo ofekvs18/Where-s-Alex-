@@ -25,8 +25,8 @@ const GroupList: React.FC<GroupListProps> = ({
     <div className="group-list">
       {groups.map((group) => (
         <div
-          key={group._id}
-          className={`group-item ${selectedGroup?._id === group._id ? 'selected' : ''}`}
+          key={group.id}
+          className={`group-item ${selectedGroup?.id === group.id ? 'selected' : ''}`}
           onClick={() => onSelectGroup(group)}
         >
           <div className="group-info">

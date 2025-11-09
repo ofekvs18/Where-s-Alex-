@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if user is the owner
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      // Anyone authenticated can read user profiles (for group members)
+      allow read: if isAuthenticated();
+
+      // Users can only write to their own document
+      allow write: if isOwner(userId);
+    }
+
+    // Groups collection
+    match /groups/{groupId} {
+      // Only members can read group data
+      allow read: if isAuthenticated() &&
+                     request.auth.uid in resource.data.members;
+
+      // Only authenticated users can create groups (they become owner)
+      allow create: if isAuthenticated() &&
+                       request.auth.uid == request.resource.data.owner;
+
+      // Only owner can update or delete
+      allow update, delete: if isAuthenticated() &&
+                               request.auth.uid == resource.data.owner;
+    }
+  }
+}

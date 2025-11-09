@@ -9,17 +9,17 @@ export interface User {
 export interface Location {
   latitude: number;
   longitude: number;
-  timestamp: Date;
+  timestamp: number;
 }
 
 export interface Group {
-  _id: string;
+  id: string;
   name: string;
   description?: string;
-  owner: User;
-  members: User[];
-  createdAt: Date;
-  updatedAt: Date;
+  owner: string;
+  members: string[];
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface LocationResponse {
@@ -29,14 +29,4 @@ export interface LocationResponse {
   isInRadius: boolean;
   distance?: number;
   hasLocation?: boolean;
-}
-
-export interface AuthResponse {
-  message: string;
-  token: string;
-  user: User;
-}
-
-export interface ApiError {
-  error: string;
 }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { locationAPI } from '../services/api';
+import { updateRadius } from '../services/locationService';
 import './RadiusControl.css';
 
 const RadiusControl: React.FC = () => {
@@ -9,14 +9,14 @@ const RadiusControl: React.FC = () => {
   const [updating, setUpdating] = useState(false);
 
   const handleRadiusChange = async (newRadius: number) => {
+    if (!user) return;
+
     setRadius(newRadius);
     setUpdating(true);
 
     try {
-      await locationAPI.updateRadius(newRadius);
-      if (user) {
-        updateUser({ ...user, radiusMeters: newRadius });
-      }
+      await updateRadius(user.id, newRadius);
+      updateUser({ ...user, radiusMeters: newRadius });
     } catch (error) {
       console.error('Failed to update radius:', error);
     } finally {

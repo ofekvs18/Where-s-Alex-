@@ -1,45 +1,66 @@
-# Where's Alex? - Location Sharing App
+# Where's Alex? - Firebase Location Sharing App
 
-A real-time location sharing web application with radius-based visibility. Users can share their location with specific groups, and their exact location is only visible to others when they are within a configurable radius. When outside the radius, others can only see that you're outside the radius (not your exact location).
+A real-time location sharing web application built with **React** and **Firebase**. Features radius-based visibility where users can share their location with specific groups, and their exact location is only visible to others when they are within a configurable radius.
 
 ## Features
 
-- **User Authentication**: Secure registration and login system with JWT
+- **Firebase Authentication**: Secure email/password authentication
 - **Group Management**: Create groups and manage members
-- **Radius-Based Location Sharing**:
+- **Radius-Based Privacy**:
   - Set a custom visibility radius (100m - 10km)
   - Inside radius: Exact location is shared
   - Outside radius: Only shows "outside of radius" status
-- **Real-Time Updates**: WebSocket integration for live location updates
+- **Real-Time Updates**: Firestore real-time listeners for live location updates
 - **Google Maps Integration**: Visual display of locations on an interactive map
+- **Serverless**: No backend server to manage - all powered by Firebase
 - **Responsive Design**: Works on desktop and mobile devices
 
 ## Tech Stack
 
-### Backend
-- **Node.js** with **Express**
-- **TypeScript** for type safety
-- **MongoDB** with **Mongoose** for database
-- **Socket.IO** for real-time communication
-- **JWT** for authentication
-- **bcryptjs** for password hashing
-- **geolib** for distance calculations
-
-### Frontend
-- **React** with **TypeScript**
-- **React Router** for navigation
-- **Google Maps API** for map visualization
-- **Socket.IO Client** for real-time updates
-- **Axios** for API calls
-- **Context API** for state management
+- **Frontend**: React with TypeScript
+- **Backend**: Firebase (Firestore, Authentication, Cloud Functions)
+- **Real-time**: Firestore real-time listeners
+- **Maps**: Google Maps API
+- **Security**: Cloud Functions for radius-based location filtering
 
 ## Prerequisites
 
 Before running this application, make sure you have:
 
 - Node.js (v16 or higher)
-- MongoDB installed and running
+- A Firebase account (free tier is sufficient)
 - Google Maps API key ([Get one here](https://developers.google.com/maps/documentation/javascript/get-api-key))
+- Firebase CLI: `npm install -g firebase-tools`
+
+## Firebase Setup
+
+### 1. Create a Firebase Project
+
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Click "Add project" and follow the setup wizard
+3. Give your project a name (e.g., "wheres-alex")
+4. Google Analytics is optional
+
+### 2. Enable Firebase Services
+
+**Authentication:**
+1. In Firebase Console, go to "Authentication" > "Sign-in method"
+2. Enable "Email/Password" provider
+
+**Firestore Database:**
+1. Go to "Firestore Database"
+2. Click "Create database"
+3. Start in **production mode**
+4. Choose a location close to your users
+
+**Cloud Functions:**
+- Will be set up automatically when you deploy
+
+### 3. Register a Web App
+
+1. In Project Overview, click the web icon (</>)
+2. Register your app with a nickname
+3. Copy the Firebase configuration object - you'll need this later
 
 ## Installation
 
@@ -50,90 +71,123 @@ git clone <repository-url>
 cd Where-s-Alex-
 ```
 
-### 2. Backend Setup
+### 2. Install Firebase CLI and Login
 
 ```bash
-cd backend
-npm install
+npm install -g firebase-tools
+firebase login
 ```
 
-Create a `.env` file in the `backend` directory:
+### 3. Initialize Firebase in Your Project
+
+```bash
+firebase init
+```
+
+Select:
+- **Firestore**: Deploy rules and create indexes files
+- **Functions**: Configure a Cloud Functions directory and deploy
+- **Choose "Use an existing project"** and select your Firebase project
+
+When prompted:
+- Firestore rules file: `firestore.rules` (already exists)
+- Firestore indexes file: `firestore.indexes.json` (already exists)
+- Functions language: **TypeScript**
+- Use ESLint: Yes
+- Install dependencies: Yes
+
+### 4. Install Dependencies
+
+**Cloud Functions:**
+```bash
+cd functions
+npm install
+cd ..
+```
+
+**Frontend:**
+```bash
+cd frontend
+npm install
+cd ..
+```
+
+### 5. Configure Environment Variables
+
+**Frontend (.env file):**
+
+Create `frontend/.env` by copying from the example:
+
+```bash
+cp frontend/.env.example frontend/.env
+```
+
+Edit `frontend/.env` with your Firebase config values (from step 2.3):
 
 ```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/wheres-alex
-JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
-NODE_ENV=development
-FRONTEND_URL=http://localhost:3000
+REACT_APP_FIREBASE_API_KEY=your-api-key
+REACT_APP_FIREBASE_AUTH_DOMAIN=your-project-id.firebaseapp.com
+REACT_APP_FIREBASE_PROJECT_ID=your-project-id
+REACT_APP_FIREBASE_STORAGE_BUCKET=your-project-id.appspot.com
+REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your-messaging-sender-id
+REACT_APP_FIREBASE_APP_ID=your-app-id
+REACT_APP_GOOGLE_MAPS_API_KEY=your-google-maps-api-key
 ```
 
-### 3. Frontend Setup
+## Deployment
+
+### 1. Deploy Firestore Rules and Cloud Functions
 
 ```bash
-cd ../frontend
-npm install
+firebase deploy
 ```
 
-Create a `.env` file in the `frontend` directory:
+This will deploy:
+- Firestore security rules
+- Cloud Functions for radius calculations
 
-```env
-REACT_APP_API_URL=http://localhost:5000/api
-REACT_APP_SOCKET_URL=http://localhost:5000
-REACT_APP_GOOGLE_MAPS_API_KEY=your-google-maps-api-key-here
-```
-
-**Important**: Replace `your-google-maps-api-key-here` with your actual Google Maps API key.
-
-## Running the Application
-
-### Start MongoDB
-
-Make sure MongoDB is running:
-
-```bash
-# On macOS with Homebrew
-brew services start mongodb-community
-
-# On Linux
-sudo systemctl start mongod
-
-# Or run directly
-mongod
-```
-
-### Start the Backend
-
-```bash
-cd backend
-npm run dev
-```
-
-The backend server will start on `http://localhost:5000`
-
-### Start the Frontend
-
-In a new terminal:
+### 2. Run the Frontend Locally
 
 ```bash
 cd frontend
 npm start
 ```
 
-The frontend will start on `http://localhost:3000`
+The app will open at `http://localhost:3000`
+
+### Optional: Deploy Frontend to Firebase Hosting
+
+```bash
+# Build the frontend
+cd frontend
+npm run build
+
+# Initialize Firebase Hosting (one time)
+cd ..
+firebase init hosting
+
+# Select:
+# - Public directory: frontend/build
+# - Single-page app: Yes
+# - Auto builds with GitHub: No
+
+# Deploy
+firebase deploy --only hosting
+```
 
 ## Usage
 
 ### 1. Register an Account
 
-- Navigate to `http://localhost:3000`
-- Click on "Register"
-- Enter your username, email, and password
-- You'll be automatically logged in and redirected to the dashboard
+- Navigate to your app URL
+- Click "Register"
+- Enter username, email, and password
+- You'll be automatically logged in
 
 ### 2. Enable Location Sharing
 
 - Allow location access when prompted by your browser
-- Your location will be automatically shared and updated
+- Your location will be automatically shared and updated in real-time
 
 ### 3. Adjust Your Visibility Radius
 
@@ -149,8 +203,9 @@ The frontend will start on `http://localhost:3000`
 
 ### 5. Add Members to Groups
 
-- Group owners can add members by their user ID
-- Members will be able to see each other's locations (based on radius)
+Currently, members can self-join by using group IDs. To add a member management UI:
+- Share your group ID with friends
+- They can join through the app
 
 ### 6. View Locations
 
@@ -159,154 +214,142 @@ The frontend will start on `http://localhost:3000`
 - Green markers: Members within your radius (exact location)
 - Status panel shows distance and visibility status
 
-## API Endpoints
+## How the Radius Privacy Works
 
-### Authentication
-- `POST /api/auth/register` - Register a new user
-- `POST /api/auth/login` - Login user
-- `GET /api/auth/me` - Get current user (requires auth)
+The radius-based privacy is implemented securely using Firebase Cloud Functions:
 
-### Groups
-- `POST /api/groups` - Create a group
-- `GET /api/groups` - Get user's groups
-- `GET /api/groups/:groupId` - Get specific group
-- `POST /api/groups/:groupId/members` - Add member to group
-- `DELETE /api/groups/:groupId/members/:userId` - Remove member
-- `DELETE /api/groups/:groupId` - Delete group
+1. **Your location is stored in Firestore** with your user document
+2. **When someone views a group**, a Cloud Function is called
+3. **The Cloud Function**:
+   - Calculates the distance between the viewer and each member
+   - Checks if the distance is within the member's visibility radius
+   - Returns exact location ONLY if within radius
+   - Returns "outside radius" status otherwise
+4. **Frontend never receives** exact locations of people outside your radius
 
-### Location
-- `POST /api/location/update` - Update user location
-- `POST /api/location/radius` - Update visibility radius
-- `GET /api/location/group/:groupId` - Get group member locations
-- `GET /api/location/user/:userId` - Get specific user location
-
-## WebSocket Events
-
-### Client → Server
-- `join-group` - Join a group room for real-time updates
-- `leave-group` - Leave a group room
-- `location-update` - Update location in real-time
-
-### Server → Client
-- `location-updated` - Receive real-time location updates
-- `error` - Receive error messages
+This means **even if someone inspects the network traffic, they cannot see exact locations of users outside their radius**.
 
 ## Project Structure
 
 ```
 Where-s-Alex-/
-├── backend/
+├── functions/                    # Firebase Cloud Functions
 │   ├── src/
-│   │   ├── config/
-│   │   │   └── database.ts
-│   │   ├── controllers/
-│   │   │   ├── authController.ts
-│   │   │   ├── groupController.ts
-│   │   │   └── locationController.ts
-│   │   ├── middleware/
-│   │   │   └── auth.ts
-│   │   ├── models/
-│   │   │   ├── User.ts
-│   │   │   └── Group.ts
-│   │   ├── routes/
-│   │   │   ├── authRoutes.ts
-│   │   │   ├── groupRoutes.ts
-│   │   │   └── locationRoutes.ts
-│   │   ├── types/
-│   │   │   └── index.ts
-│   │   ├── utils/
-│   │   │   ├── jwtUtils.ts
-│   │   │   └── locationUtils.ts
-│   │   └── index.ts
+│   │   └── index.ts             # Radius calculation functions
 │   ├── package.json
 │   └── tsconfig.json
 │
-├── frontend/
+├── frontend/                     # React Frontend
 │   ├── public/
-│   │   └── index.html
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── CreateGroupModal.tsx
-│   │   │   ├── GroupList.tsx
-│   │   │   ├── MapView.tsx
-│   │   │   └── RadiusControl.tsx
+│   │   ├── components/          # React components
+│   │   ├── config/
+│   │   │   └── firebase.ts      # Firebase initialization
 │   │   ├── context/
-│   │   │   └── AuthContext.tsx
+│   │   │   └── AuthContext.tsx  # Auth state management
 │   │   ├── hooks/
 │   │   │   └── useGeolocation.ts
 │   │   ├── pages/
 │   │   │   ├── Dashboard.tsx
 │   │   │   ├── Login.tsx
 │   │   │   └── Register.tsx
-│   │   ├── services/
-│   │   │   ├── api.ts
-│   │   │   └── socket.ts
-│   │   ├── types/
-│   │   │   └── index.ts
-│   │   ├── App.tsx
-│   │   └── index.tsx
+│   │   ├── services/            # Firebase service wrappers
+│   │   │   ├── authService.ts
+│   │   │   ├── groupService.ts
+│   │   │   └── locationService.ts
+│   │   └── types/
 │   ├── package.json
 │   └── tsconfig.json
 │
-└── README.md
+├── firebase.json                # Firebase config
+├── firestore.rules             # Security rules
+└── firestore.indexes.json      # Database indexes
 ```
 
-## Security Features
+## Firebase Costs
 
-- Passwords are hashed using bcryptjs
-- JWT tokens for secure authentication
-- Protected API routes with authentication middleware
-- Input validation on both client and server
-- CORS configuration for secure cross-origin requests
+This app uses Firebase's **free tier** which includes:
 
-## Privacy
+- **Authentication**: Unlimited
+- **Firestore**: 50K reads, 20K writes, 20K deletes per day
+- **Cloud Functions**: 2 million invocations/month
+- **Hosting** (if used): 10GB storage, 360MB/day transfer
 
-- User locations are only shared with group members
-- Exact location is only visible within the configured radius
-- Users have full control over their visibility radius
-- No location tracking when user is logged out
+**For a small group of friends**: You'll likely stay within the free tier ✅
+
+**Estimated costs if you exceed**:
+- Firestore: ~$0.06 per 100K reads
+- Cloud Functions: ~$0.40 per million invocations
+- Very affordable for most use cases!
+
+## Security
+
+- **Authentication**: Firebase Auth handles secure user authentication
+- **Firestore Rules**: Database access is restricted to authenticated users
+- **Cloud Functions**: Radius calculations happen server-side (can't be bypassed)
+- **Location Privacy**: Exact locations never exposed outside configured radius
+- **HTTPS**: All Firebase communication is encrypted
+
+## Firestore Security Rules
+
+The app includes security rules (`firestore.rules`) that:
+- Users can only read/write their own user document
+- Group data is only readable by members
+- Only group owners can modify groups
+- All operations require authentication
+
+## Real-Time Updates
+
+The app uses Firestore real-time listeners to provide instant updates:
+- When a group member moves, their location updates in real-time
+- When someone joins/leaves a group, the member list updates automatically
+- No polling or manual refreshing needed!
 
 ## Development
 
-### Build for Production
+### Run Locally with Firebase Emulators
 
-Backend:
 ```bash
-cd backend
-npm run build
+# Install emulators
+firebase init emulators
+
+# Start emulators
+firebase emulators:start
+
+# In another terminal, start frontend
+cd frontend
 npm start
 ```
 
-Frontend:
+### Build for Production
+
 ```bash
 cd frontend
 npm run build
 ```
 
-### Environment Variables
-
-Make sure to set proper environment variables for production:
-- Use a strong JWT secret
-- Configure production MongoDB URI
-- Set appropriate CORS origins
-- Use HTTPS in production
-
 ## Troubleshooting
 
 ### Location not updating
 - Ensure browser has location permission
-- Check if HTTPS is enabled (required for geolocation in some browsers)
-- Verify MongoDB is running
+- Check browser console for errors
+- HTTPS is required for geolocation (Firebase Hosting provides this)
 
 ### Can't see other users
 - Ensure you're in the same group
 - Check if other users have shared their location
 - Verify you're within their visibility radius
+- Check Firebase Console > Firestore to see if data is being written
 
-### Socket connection issues
-- Check if backend server is running
-- Verify Socket.IO port is not blocked
-- Check browser console for errors
+### Cloud Functions not working
+- Run `firebase deploy --only functions` to redeploy
+- Check Functions logs: `firebase functions:log`
+- Ensure billing is enabled (required for Cloud Functions, but free tier is generous)
+
+### Authentication errors
+- Verify Firebase config in `frontend/.env`
+- Check Firebase Console > Authentication is enabled
+- Clear browser cache and try again
 
 ## Future Enhancements
 
@@ -315,8 +358,21 @@ Make sure to set proper environment variables for production:
 - Custom map markers and themes
 - Geofencing alerts
 - Mobile app (React Native)
-- Share location for limited time
+- Time-limited location sharing
 - Emergency broadcast to all groups
+- Member invite system with email/SMS
+
+## Why Firebase?
+
+Compared to a traditional MongoDB + Express setup:
+
+✅ **Simpler**: No server to run or manage
+✅ **Scalable**: Automatically scales with your users
+✅ **Real-time**: Built-in real-time updates
+✅ **Secure**: Battle-tested security rules
+✅ **Cost-effective**: Free tier is very generous
+✅ **Fast**: Global CDN for low latency
+✅ **Reliable**: 99.95% uptime SLA
 
 ## License
 
@@ -325,3 +381,7 @@ MIT
 ## Contributing
 
 Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
+
+---
+
+**Built with ❤️ using React, TypeScript, and Firebase**

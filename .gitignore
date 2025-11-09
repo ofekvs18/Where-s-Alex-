@@ -12,6 +12,7 @@ yarn.lock
 
 # Build outputs
 functions/lib/
+functions/node_modules/
 frontend/build/
 
 # Logs
